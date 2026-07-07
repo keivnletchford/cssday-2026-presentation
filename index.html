@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>This was CSS Day 2026</title>
+<style>
+/* ============================================================
+   THIS WAS CSS DAY 2026 — a self-contained slide deck.
+   The deck is built with the very CSS it talks about:
+   OKLCH wide-gamut colour, View Transitions between slides,
+   offset-path motion, light-dark(), @layer, :has(), etc.
+   No build step, no dependencies. Open in any browser.
+   ============================================================ */
+
+@layer reset, tokens, base, slides, chrome, motion;
+
+/* Web fonts — must precede block rules to be valid; silently
+   falls back to the system stacks in --font-* if offline. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap");
+
+/* ---- reset --------------------------------------------------*/
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+}
+
+/* ---- design tokens -----------------------------------------*/
+@layer tokens {
+  :root {
+    /* Deep-space prism palette. OKLCH first (wide gamut),
+       hex fallbacks declared just before for old engines. */
+    --ink:    #0c0b1a;
+    --ink:    oklch(15% 0.03 275);
+    --ink-2:  #14122b;
+    --ink-2:  oklch(20% 0.045 278);
+    --paper:  #f4f4fb;
+    --paper:  oklch(97% 0.008 275);
+    --muted:  #a7a4c4;
+    --muted:  oklch(74% 0.03 285);
+
+    /* Spectrum stops — the signature motif */
+    --s1: #ff5d73; --s1: oklch(70% 0.19 25);
+    --s2: #ffcb57; --s2: oklch(84% 0.16 90);
+    --s3: #3fe0a8; --s3: oklch(80% 0.17 162);
+    --s4: #5aa6ff; --s4: oklch(70% 0.18 260);
+    --s5: #c07bff; --s5: oklch(66% 0.24 320);
+
+    --accent: #ffcf6b; --accent: oklch(84% 0.16 88);
+    --focus:  #7de3ff; --focus: oklch(85% 0.14 210);
+
+    --spectrum: linear-gradient(90deg,
+      var(--s1), var(--s2), var(--s3), var(--s4), var(--s5));
+
+    /* Typography — web fonts w/ full system fallback (offline-safe) */
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+    /* Fluid type scale */
+    --step--1: clamp(0.85rem, 0.4vw + 0.75rem, 1.05rem);
+    --step-0:  clamp(1rem, 0.6vw + 0.85rem, 1.35rem);
+    --step-1:  clamp(1.3rem, 1.2vw + 1rem, 1.9rem);
+    --step-2:  clamp(1.7rem, 2.4vw + 1rem, 3rem);
+    --step-3:  clamp(2.3rem, 4.5vw + 1rem, 5rem);
+    --step-4:  clamp(3rem, 8vw + 1rem, 8.5rem);
+
+    --pad: clamp(1.5rem, 5vw, 6rem);
+    color-scheme: dark;
+  }
+}
+
+/* ---- base --------------------------------------------------*/
+@layer base {
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    /* subtle ambient prism glow */
+    background-image:
+      radial-gradient(120vmax 80vmax at 85% -10%, color-mix(in oklab, var(--s5) 22%, transparent), transparent 60%),
+      radial-gradient(120vmax 80vmax at -10% 110%, color-mix(in oklab, var(--s4) 20%, transparent), transparent 60%);
+    background-attachment: fixed;
+  }
+}
+
+/* ---- slides ------------------------------------------------*/
+@layer slides {
+  .deck { height: 100dvh; width: 100vw; position: relative; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--pad);
+    padding-bottom: calc(var(--pad) * 0.7);
+    max-width: 1400px;
+    margin-inline: auto;
+  }
+  .slide[data-active] { display: flex; }
+
+  /* Per-slide light mode demo (Sara Joy) */
+  .slide.is-light {
+    color-scheme: light;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 0.9rem;
+    margin-bottom: 1.4rem;
+  }
+  .eyebrow::before {
+    content: ""; width: 2.5rem; height: 3px; border-radius: 3px;
+    background: var(--spectrum);
+  }
+
+  h1.title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-4);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+  h1.title .spectrum-text {
+    background: var(--spectrum);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-3);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    max-width: 18ch;
+  }
+  .lead {
+    font-size: var(--step-1);
+    max-width: 30ch;
+    margin-top: 1.4rem;
+    color: color-mix(in oklab, currentColor 88%, transparent);
+  }
+  .kicker {
+    margin-top: 2.2rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--muted);
+    max-width: 46ch;
+    border-left: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+    padding-left: 1rem;
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 2.5rem;
+    font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted);
+  }
+  .meta-row b { color: var(--paper); font-weight: 600; }
+  .slide.is-light .meta-row b { color: var(--ink); }
+
+  /* geek detail chip */
+  .geek {
+    margin-top: 2rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.7;
+    background: color-mix(in oklab, var(--ink-2) 80%, transparent);
+    border: 1px solid color-mix(in oklab, var(--muted) 25%, transparent);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    max-width: 58ch;
+  }
+  .slide.is-light .geek {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    border-color: color-mix(in oklab, var(--ink) 15%, transparent);
+  }
+  .geek .tag {
+    display: inline-block; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; font-size: 0.72em; color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .geek code { color: var(--s3); }
+  .slide.is-light .geek code { color: oklch(45% 0.15 162); }
+
+  .speaker {
+    margin-top: auto;
+    padding-top: 1.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--muted);
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .speaker::before {
+    content: "▓"; color: var(--accent); letter-spacing: -0.1em;
+  }
+  .speaker b { color: color-mix(in oklab, currentColor 100%, var(--paper) 40%); }
+
+  /* multi-speaker theme slides: list of points */
+  .points { list-style: none; margin-top: 1.8rem; display: grid; gap: 1.1rem; max-width: 62ch; }
+  .points li {
+    position: relative; padding-left: 1.9rem;
+    font-size: var(--step-0);
+  }
+  .points li::before {
+    content: ""; position: absolute; left: 0; top: 0.5rem;
+    width: 0.9rem; height: 0.9rem; border-radius: 3px;
+    background: var(--dot, var(--s3));
+  }
+  .points li:nth-child(1)::before { --dot: var(--s1); }
+  .points li:nth-child(2)::before { --dot: var(--s2); }
+  .points li:nth-child(3)::before { --dot: var(--s4); }
+  .points li:nth-child(4)::before { --dot: var(--s5); }
+  .points li small { display:block; color: var(--muted); font-size: var(--step--1); margin-top: 0.15rem; }
+
+  /* stat splash */
+  .stat { font-family: var(--font-display); font-weight: 700; font-size: var(--step-4);
+    line-height: 0.9; background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* demo button (dark mode toggle live demo) */
+  .demo-btn {
+    margin-top: 1.6rem; align-self: flex-start;
+    font-family: var(--font-mono); font-size: var(--step--1);
+    padding: 0.7rem 1.2rem; border-radius: 999px;
+    border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    transition: scale .12s ease, background .2s ease;
+  }
+  .demo-btn:hover { background: color-mix(in oklab, var(--accent) 26%, transparent); }
+  .demo-btn:active { scale: 0.95; } /* Una Kravets: tactile :active feedback */
+
+  /* wow slide — arcade nod */
+  .wow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.2rem; margin-top: 2rem; max-width: 62rem; }
+  .wow-card { border: 1px solid color-mix(in oklab, var(--muted) 28%, transparent);
+    border-radius: 14px; padding: 1.3rem; background: color-mix(in oklab, var(--ink-2) 70%, transparent); }
+  .wow-card .big { font-family: var(--font-display); font-weight: 700; font-size: var(--step-2); line-height: 1; }
+  .wow-card .big span { background: var(--spectrum); -webkit-background-clip: text; background-clip:text; color: transparent; }
+  .wow-card p { margin-top: 0.6rem; color: var(--muted); font-size: var(--step--1); }
+}
+
+/* ---- chrome (progress, counter, notes, help) ---------------*/
+@layer chrome {
+  /* Spectral progress bar — the signature ribbon */
+  .progress {
+    position: fixed; inset: auto 0 0 0; height: 6px; z-index: 40;
+    background: color-mix(in oklab, var(--paper) 8%, transparent);
+  }
+  .progress__bar {
+    height: 100%; width: var(--p, 0%);
+    background: var(--spectrum);
+    background-size: 100vw 100%;
+    transition: width .5s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--s4) 70%, transparent);
+  }
+
+  .hud {
+    position: fixed; top: 1.1rem; right: 1.3rem; z-index: 40;
+    font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em;
+    color: var(--muted); display: flex; gap: 1rem; align-items: center;
+  }
+  .hud .count b { color: var(--paper); }
+  .hud button { color: var(--muted); padding: 0.3rem 0.55rem; border-radius: 8px;
+    border: 1px solid color-mix(in oklab, var(--muted) 25%, transparent); }
+  .hud button:hover { color: var(--paper); border-color: var(--accent); }
+
+  /* click zones for advancing */
+  .zone { position: fixed; top: 0; bottom: 6px; width: 22%; z-index: 20; }
+  .zone--prev { left: 0; cursor: w-resize; }
+  .zone--next { right: 0; cursor: e-resize; }
+
+  /* Speaker notes overlay */
+  .notes {
+    position: fixed; inset: auto 0 0 0; z-index: 50;
+    background: color-mix(in oklab, var(--ink) 92%, black);
+    border-top: 2px solid transparent;
+    border-image: var(--spectrum) 1;
+    padding: 1.4rem clamp(1.2rem, 5vw, 4rem) 2rem;
+    max-height: 42vh; overflow: auto;
+    transform: translateY(101%);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    font-family: var(--font-mono);
+  }
+  .notes[data-open] { transform: translateY(0); }
+  .notes h3 { font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.8rem; }
+  .notes ul { padding-left: 1.2rem; display: grid; gap: 0.55rem; }
+  .notes li { font-size: var(--step--1); color: var(--paper); line-height: 1.55; }
+
+  /* Help / keymap */
+  .help {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    place-items: center; padding: 2rem;
+    background: color-mix(in oklab, var(--ink) 78%, black);
+    backdrop-filter: blur(6px);
+  }
+  .help[data-open] { display: grid; }
+  .help__card { background: var(--ink-2); border-radius: 18px; padding: 2rem;
+    max-width: 32rem; width: 100%; border: 1px solid color-mix(in oklab, var(--muted) 25%, transparent); }
+  .help__card h3 { font-family: var(--font-display); font-size: var(--step-1); margin-bottom: 1.2rem; }
+  .help__card dl { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem 1.2rem; font-size: var(--step--1); }
+  .help__card kbd { font-family: var(--font-mono); background: var(--ink);
+    border: 1px solid color-mix(in oklab, var(--muted) 35%, transparent);
+    border-radius: 6px; padding: 0.15rem 0.5rem; color: var(--accent); }
+  .help__card dd { color: var(--muted); }
+  .help__hint { position: fixed; bottom: 1rem; left: 1.2rem; z-index: 40;
+    font-family: var(--font-mono); font-size: 0.72rem; color: color-mix(in oklab, var(--muted) 70%, transparent); }
+
+  /* Dedicated code slides — large, readable, in the main flow */
+  .slide--code { justify-content: center; max-width: 1600px;
+    padding-inline: clamp(1.4rem, 4vw, 4.5rem); }
+  .code-head {
+    font-family: var(--font-mono); font-size: var(--step--1);
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.5rem;
+  }
+  .code-head::before { content: ""; width: 2.5rem; height: 3px; border-radius: 3px; background: var(--spectrum); }
+  .cs-stack { display: grid; gap: 1.6rem; width: 100%; }
+  .cs { margin: 0; min-width: 0; }
+  .cs figcaption {
+    font-family: var(--font-mono); font-size: var(--step-0);
+    color: var(--accent); margin-bottom: 0.7rem;
+  }
+  .cs figcaption b { color: var(--paper); font-weight: 600; }
+  .cs pre {
+    background: color-mix(in oklab, var(--ink-2) 88%, black);
+    border: 1px solid color-mix(in oklab, var(--muted) 22%, transparent);
+    border-radius: 14px; padding: clamp(1rem, 2vw, 1.7rem); overflow: auto;
+  }
+  .cs code {
+    font-family: var(--font-mono); line-height: 1.55; white-space: pre; tab-size: 2;
+    color: var(--paper);
+    font-size: clamp(1rem, 1.65vw, 1.65rem);   /* BIG — readable from the back */
+  }
+  .slide--code.is-dense .cs code { font-size: clamp(0.85rem, 1.15vw, 1.2rem); }
+  /* two side-by-side snippets when both are short */
+  .cs-stack.is-two { grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+  @media (max-width: 900px) { .cs-stack.is-two { grid-template-columns: 1fr; } }
+  .cs .cm { color: color-mix(in oklab, var(--muted) 85%, transparent); font-style: italic; }
+  .cs .str { color: var(--s3); }
+  .cs .fn  { color: var(--s4); }
+}
+
+/* ---- motion ------------------------------------------------*/
+@layer motion {
+  /* View Transitions API — cross-slide morph of the spectral ribbon */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) { animation-duration: .45s; }
+    .slide[data-active] > * {
+      animation: rise .55s cubic-bezier(.2,.8,.2,1) backwards;
+    }
+    .slide[data-active] > *:nth-child(2) { animation-delay: .06s; }
+    .slide[data-active] > *:nth-child(3) { animation-delay: .12s; }
+    .slide[data-active] > *:nth-child(4) { animation-delay: .18s; }
+    .slide[data-active] > *:nth-child(5) { animation-delay: .24s; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.4rem); } to { opacity: 1; transform: none; } }
+
+  /* Eric Meyer's offset-path: a spark travels the title on slide 1 */
+  @media (prefers-reduced-motion: no-preference) {
+    .spark {
+      position: absolute; width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle, var(--accent), transparent 70%);
+      offset-path: rect(0 100% 100% 0 round 40px);
+      animation: orbit 7s linear infinite;
+      filter: blur(0.5px);
+      pointer-events: none; opacity: 0.9;
+    }
+    @keyframes orbit { to { offset-distance: 100%; } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .notes { transition: none; }
+  }
+}
+</style>
+</head>
+<body>
+
+<main class="deck" id="deck">
+
+  <!-- 1 — TITLE -->
+  <section class="slide" data-notes="Welcome everyone. This is a recap of CSS Day 2026 — the community's big annual gathering in Amsterdam.|Set the tone: the whole conference was a celebration of CSS growing up. And of the human craft behind good design.|The deck you're looking at is itself built with the features we'll discuss — so it's a live demo as we go.">
+    <div class="eyebrow">Amsterdam · June 2026 · 12th edition</div>
+    <h1 class="title">This was<br><span class="spectrum-text">CSS&nbsp;Day&nbsp;2026</span>
+      <span class="spark" aria-hidden="true"></span>
+    </h1>
+    <p class="kicker">“Good design doesn't come from agents — it comes from people orchestrating them.” The opening thought that framed the whole event.</p>
+    <div class="speaker">A dive into CSS geekism — recap by <b>Kevin</b></div>
+  </section>
+
+  <!-- 2 — SET THE SCENE -->
+  <section class="slide" data-notes="CSS Day is a two-day, single-track conference — developers, browser engineers and the people who literally write the CSS standards, all in one room.|The headline: CSS has quietly grown from a 'make it pretty' language into a full design, layout and even logic system.|For non-technical folks: HTML is the structure (the walls), CSS is everything you actually see and feel — paint, layout, motion.|Everything after this slide is a highlight from the talks, grouped by what it means for us.">
+    <div class="eyebrow">Set the scene</div>
+    <h2>CSS grew up.</h2>
+    <p class="lead">For years CSS was seen as “the paint job.” In 2026 it's a genuine system for design, layout, motion — even computation.</p>
+    <div class="geek">
+      <span class="tag">In plain terms</span>
+      A webpage is built in layers: <code>HTML</code> is the structure, <code>CSS</code> is everything you see and feel — the colour, the layout, the movement. This is a recap of what CSS can now do that it couldn't before.
+    </div>
+    <div class="meta-row">
+      <span><b>2 days</b> · single track</span>
+      <span><b>14 talks</b> · one obsession</span>
+      <span><b>Amsterdam</b> · June 11–12</span>
+    </div>
+  </section>
+
+  <!-- 3 — COLOUR -->
+  <section class="slide" data-notes="Lea Verou opened on colour. Screens can now show far more vivid colours than the old web ever used.|Non-technical takeaway: brands can finally look as rich on a website as they do in print or on a phone camera.|Geek detail: OKLCH is a colour system that matches how humans actually perceive colour, so you can generate whole palettes from one base colour.|Open problem she raised: when a colour is too vivid for a screen, browsers just crudely clip it — she wants smarter handling.">
+    <div class="eyebrow">Highlight · Colour</div>
+    <h2>Colour, done right.</h2>
+    <p class="lead">Screens can show richer colour than the web ever used. Now CSS can too — and generate entire palettes from a single shade.</p>
+    <div class="geek">
+      <span class="tag">For the geeks</span>
+      <code>oklch()</code> gives perceptually-uniform, wide-gamut colour; relative colour syntax builds scales with no manual maths. The open problem: browsers still <em>clip</em> out-of-gamut colours instead of mapping them intelligently.
+    </div>
+    <div class="speaker"><b>Lea Verou</b> — modern colour spaces</div>
+  </section>
+
+  <!-- 3b — CODE · Colour scale -->
+  <section class="slide slide--code" data-notes="The big idea: define one accent colour, then derive a whole component palette from it.|oklch(from …) takes an existing colour and adjusts just its lightness — chroma and hue ride along.|Change one --accent-color and the background, border and text all move together. No manual colour maths.">
+    <div class="code-head">Code · Colour</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Lea Verou</b> · one base colour → a whole scale</figcaption><pre><code>:root {
+  --color-red: oklch(54% 0.24 25);
+  --color-blue: oklch(56% 0.24 260);
+}
+
+.callout {
+  --color-bg:     oklch(from var(--accent-color) var(--l-95) c h);
+  --color-border: oklch(from var(--accent-color) var(--l-80) c h);
+  --color-text:   oklch(from var(--accent-color) var(--l-10) c h);
+}
+
+.danger.callout  { --accent-color: var(--color-red); }
+.success.callout { --accent-color: var(--color-green); }</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 3c — CODE · Colour, the hard way -->
+  <section class="slide slide--code is-dense" data-notes="This is the maths you'd need TODAY to keep a colour inside what a screen can actually show.|Lea's punchline: nobody should have to write this — browsers should map out-of-gamut colours for us.|Show it, get the laugh, move on. The point is 'this is far too hard right now'.">
+    <div class="code-head">Code · Colour — the part we shouldn't have to write</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Lea Verou</b> · the gamut-mapping maths browsers should do for us</figcaption><pre><code>--c-90-max: max(
+  min(0.246, max((0.55 / (103 - h) + 0.015), (1 / (h - 106) + 0.031) * ((170 - h) / abs(170 - h)))),
+  min(0.053, 0.8 / abs(h - 180) + 0.008),
+  0.037 - sqrt(abs((h - 330) * 0.00001))
+);</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 4 — DARK MODE (live demo) -->
+  <section class="slide" id="darkslide" data-notes="Sara Joy on dark mode. It used to be a lot of manual work; now CSS can do it almost for free.|LIVE DEMO: press the button (or click it) to flip THIS slide between light and dark. That's the actual feature running.|Accessibility angle worth stressing to a non-technical room: some people get migraines from high contrast — CSS can now respect that preference automatically.">
+    <div class="eyebrow">Highlight · Dark mode</div>
+    <h2>Dark mode, almost for free.</h2>
+    <p class="lead">What used to be fiddly is now a couple of lines — and it respects each person's system and accessibility settings.</p>
+    <button class="demo-btn" id="lightToggle" type="button" aria-pressed="false">◐ Flip this slide's theme (live demo)</button>
+    <div class="geek">
+      <span class="tag">For the geeks</span>
+      <code>color-scheme: light dark</code> + <code>light-dark(&hellip;)</code> pick values per theme with no media-query duplication. <code>prefers-contrast: less</code> even accommodates migraine-sensitive users.
+    </div>
+    <div class="speaker"><b>Sara Joy</b> — automatic dark mode &amp; contrast</div>
+  </section>
+
+  <!-- 4b — CODE · Dark mode opt-in -->
+  <section class="slide slide--code" data-notes="Step one is tiny: tell the browser your site supports both themes.|You can do it in CSS (color-scheme) or right in the HTML head — either works.|Once you opt in, form controls, scrollbars and default colours all flip automatically.">
+    <div class="code-head">Code · Dark mode — opting in</div>
+    <div class="cs-stack is-two">
+      <figure class="cs"><figcaption><b>Sara Joy</b> · in CSS</figcaption><pre><code>:root {
+  color-scheme: light dark;
+}</code></pre></figure>
+      <figure class="cs"><figcaption><b>Sara Joy</b> · …or in the HTML head</figcaption><pre><code>&lt;meta name="color-scheme"
+      content="light dark" /&gt;</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 4c — CODE · Dark mode values -->
+  <section class="slide slide--code" data-notes="light-dark() lets you give ONE property two values — one per theme — with no duplicated media query.|The proposed if() goes further: branch any value on the active scheme, like a lighter font weight in dark mode.|This is the 'almost for free' part — a couple of lines, not a second stylesheet.">
+    <div class="code-head">Code · Dark mode — one value, two themes</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Sara Joy</b> · pick a value per theme — no media query</figcaption><pre><code>:root {
+  --brand-blue: light-dark(hsl(220, 74%, 41%), hsl(220, 100%, 61%));
+}</code></pre></figure>
+      <figure class="cs"><figcaption><b>Sara Joy</b> · branch on the active scheme with if() (proposed)</figcaption><pre><code>#element {
+  color-scheme: light dark;
+  font-weight: if(color-scheme(dark): 300; else: 400);
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 5 — ACCESSIBILITY / TEXT SCALING -->
+  <section class="slide" data-notes="Josh Tumath on text scaling — people who enlarge text on their phones.|The stat lands hard: 37% of mobile users change their text size, yet most sites break when they do.|Non-technical takeaway: designing for real people isn't charity, it's a third of your mobile audience.|Geek detail: use rem units and a proposed text-scale meta tag so layouts flex instead of shatter.">
+    <div class="eyebrow">Highlight · Accessibility</div>
+    <div class="stat">37%</div>
+    <p class="lead">of mobile users adjust their text size — and most websites break when they do. CSS Day treated that as a bug worth fixing.</p>
+    <div class="geek">
+      <span class="tag">For the geeks</span>
+      A proposed <code>&lt;meta name="text-scale"&gt;</code> scales default sizes proportionally. Rules of thumb: <code>rem</code> in media queries, <code>px</code> only for spacing, avoid fixed heights.
+    </div>
+    <div class="speaker"><b>Josh Tumath</b> — designing for real people</div>
+  </section>
+
+  <!-- 5b — CODE · Text scaling -->
+  <section class="slide slide--code" data-notes="One proposed line that could fix text scaling for that 37% of users.|It tells the browser to scale your default font sizes and responsive units proportionally, so layouts flex instead of break.|Pair it with the rules of thumb: rem in media queries, px only for spacing, avoid fixed heights.">
+    <div class="code-head">Code · Designing for real people</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Josh Tumath</b> · the proposed opt-in that scales text proportionally</figcaption><pre><code>&lt;meta name="text-scale" content="scale" /&gt;</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 6 — LESS CODE MORE POWER -->
+  <section class="slide" data-notes="Two talks bundled: Kevin Powell and Manuel Matuzović. Theme = do more with less.|Non-technical takeaway: modern CSS replaces piles of code (and often JavaScript) with a few smart lines — cheaper to build, faster to load.|Manuel's provocation: many 'best practices' we've followed for a decade are now obsolete — question your habits.|Geek details are on the chips — attr(), if(), and @layer for managing the cascade.">
+    <div class="eyebrow">Highlight · Efficiency</div>
+    <h2>Less code, more power.</h2>
+    <ul class="points">
+      <li>Data drives design directly <small>a <code>data-col-count="3"</code> attribute can set the layout — no inline styles</small></li>
+      <li>Conditional logic in CSS <small>the new <code>if()</code> function branches on features &amp; queries</small></li>
+      <li>Tame the cascade <small><code>@layer</code> replaces rigid naming systems like BEM/ITCSS</small></li>
+      <li>Break old habits <small>many decade-old “best practices” are now obsolete</small></li>
+    </ul>
+    <div class="speaker"><b>Kevin Powell</b> &amp; <b>Manuel Matuzović</b></div>
+  </section>
+
+  <!-- 6b — CODE · attr() -->
+  <section class="slide slide--code" data-notes="Old way: to make layout depend on data, you'd write inline styles or JavaScript.|New way: put the number in a data-attribute in the HTML, then read it straight into CSS with typed attr().|So the content decides the layout, cleanly — three columns because the HTML says so.">
+    <div class="code-head">Code · Less code — data drives design</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Kevin Powell</b> · the number lives in the HTML</figcaption><pre><code>&lt;div class="columns" data-col-count="3"&gt;&lt;/div&gt;</code></pre></figure>
+      <figure class="cs"><figcaption><b>Kevin Powell</b> · …read straight into CSS — no inline styles</figcaption><pre><code>.columns {
+  --col-count: attr(data-col-count type(&lt;number&gt;));
+  display: grid;
+  grid-template-columns: repeat(var(--col-count), 1fr);
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 6c — CODE · if() -->
+  <section class="slide slide--code is-dense" data-notes="The new if() function brings real conditional logic into CSS values.|It can branch three ways: on a media query (screen size), on feature support, or on a style query (a variable's value).|This is a big chunk of what used to need JavaScript, now expressed in plain CSS.">
+    <div class="code-head">Code · Less code — the new if() function</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Kevin Powell</b> · branch on screen size, feature support, or a style variable</figcaption><pre><code>.card {
+  display: flex;
+  flex-direction: if(media(width &gt; 600px): row; else: column;);
+}
+
+.grid-lanes {
+  display: if(supports(display: grid-lanes): grid-lanes; else: grid;);
+}
+
+body {
+  color: if(
+    style(--theme: dark): hsl(0 0% 12%) ;
+    style(--theme: dark-high-contrast): hsl(0 0% 100%) ;
+    else: #222;
+  );
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 6d — CODE · pow() -->
+  <section class="slide slide--code" data-notes="Manuel's example: a whole heading scale generated from two numbers — a base size and a ratio.|pow() raises the ratio to a power for each level, so the sizes stay in tune with each other.|Change the ratio once and every heading resizes proportionally. Maths doing the design work.">
+    <div class="code-head">Code · Less code — a type scale from two numbers</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Manuel Matuzović</b> · a modular type scale with pow()</figcaption><pre><code>:root {
+  --scale: 1.26;
+  --base: 1rem;
+  --h6: calc(var(--base) * pow(var(--scale), 0)); /* 16px */
+  --h5: calc(var(--base) * pow(var(--scale), 1)); /* 20px */
+  --h4: calc(var(--base) * pow(var(--scale), 2)); /* 25px */
+  --h3: calc(var(--base) * pow(var(--scale), 3)); /* 32px */
+  --h2: calc(var(--base) * pow(var(--scale), 4)); /* 40px */
+  --h1: calc(var(--base) * pow(var(--scale), 5)); /* 51px */
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 7 — LAYOUT -->
+  <section class="slide" data-notes="Layout wins. Patrick Brosset on masonry (that Pinterest-style staggered grid) finally being standardised. Jake Archibald on the dropdown menu.|The dropdown story is the crowd-pleaser: the humble select box was proposed in 1993 and only became properly stylable in 2026 — 33 years.|Non-technical takeaway: things that used to need heavy custom code or libraries are now built into the browser.">
+    <div class="eyebrow">Highlight · Layout</div>
+    <h2>Layout, finally solved.</h2>
+    <ul class="points">
+      <li>Masonry layouts, standardised <small>Pinterest-style staggered grids via <code>grid</code> “lanes” — Safari shipped first</small></li>
+      <li>The dropdown, freed after 33 years <small>the <code>&lt;select&gt;</code> menu (proposed 1993) is finally fully stylable — with images &amp; rich content inside</small></li>
+    </ul>
+    <div class="geek">
+      <span class="tag">For the geeks</span>
+      New pseudo-elements <code>::picker</code>, <code>::checkmark</code> and <code>&lt;selectedcontent&gt;</code>, plus <code>flow-tolerance</code> to keep masonry's DOM order sensible.
+    </div>
+    <div class="speaker"><b>Patrick Brosset</b> &amp; <b>Jake Archibald</b></div>
+  </section>
+
+  <!-- 7b — CODE · Masonry -->
+  <section class="slide slide--code" data-notes="Masonry (the Pinterest-style staggered grid) is now a real grid value.|Best practice shown here: declare the plain grid first as a fallback, then the new value — older browsers ignore what they don't understand.|@supports lets you feature-detect it explicitly too.">
+    <div class="code-head">Code · Layout — masonry</div>
+    <div class="cs-stack is-two">
+      <figure class="cs"><figcaption><b>Patrick Brosset</b> · as progressive enhancement</figcaption><pre><code>.layout {
+  display: grid;       /* fallback */
+  display: grid-lanes; /* enhancement */
+  grid-template-columns: repeat(3, 1fr);
+}</code></pre></figure>
+      <figure class="cs"><figcaption><b>Patrick Brosset</b> · or feature-query it</figcaption><pre><code>@supports (display: grid-lanes) {
+  .gallery {
+    display: grid-lanes;
+  }
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 7c — CODE · Stylable select -->
+  <section class="slide slide--code" data-notes="The dropdown was locked-down for 33 years. One opt-in line unlocks it.|appearance: base-select hands you the whole control, and new pseudo-elements let you style the arrow, the popup and the tick.|This is the moment to say: things we used to rebuild from scratch are now just… stylable.">
+    <div class="code-head">Code · Layout — the freed &lt;select&gt;</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Jake Archibald</b> · opt in, then style every part</figcaption><pre><code>select,
+::picker(select) {
+  appearance: base-select;
+}
+
+select::picker { /* style the dropdown */ }
+select::picker-icon { /* style the arrow */ }
+select::checkmark { /* style the selection indicator */ }</code></pre></figure>
+      <figure class="cs"><figcaption><b>Jake Archibald</b> · echo a value onto the group label</figcaption><pre><code>optgroup {
+  &amp;::after {
+    content: attr(value);
+  }
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 7d — CODE · Rich options -->
+  <section class="slide slide--code is-dense" data-notes="And the payoff: options can now hold real HTML — images, layout, whatever you like.|The example is a person-picker with an avatar next to each name, all in a native select.|Non-technical framing: the browser's own menu can finally look like a designed component.">
+    <div class="code-head">Code · Layout — real HTML inside options</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Jake Archibald</b> · images and markup inside &lt;option&gt;</figcaption><pre><code>&lt;select&gt;
+  &lt;button&gt;
+    &lt;selectedcontent&gt;&lt;/selectedcontent&gt;
+  &lt;/button&gt;
+  &lt;option value="pokeball"&gt;
+    &lt;img src="..." alt="" /&gt;
+    John
+  &lt;/option&gt;
+  &lt;option value="greatball"&gt;
+    &lt;img src="..." alt="" /&gt;
+    Jane
+  &lt;/option&gt;
+  &lt;option value="ultraball"&gt;
+    &lt;img src="..." alt="" /&gt;
+    Joannah
+  &lt;/option&gt;
+&lt;/select&gt;</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 8 — MOTION -->
+  <section class="slide" data-notes="Motion & delight. Bramus on View Transitions (smooth animated navigation), Eric Meyer on offset-path (moving things along a curve), Una Kravets on modern UX patterns.|Meta moment: point out that THIS deck's smooth slide changes and the little spark on the title slide ARE these features — no JavaScript animation libraries.|Non-technical takeaway: polished, app-like motion is now native to the web — cheaper and smoother than before.">
+    <div class="eyebrow">Highlight · Motion</div>
+    <h2>Motion &amp; delight, built in.</h2>
+    <p class="lead">App-like transitions and animation are now native — no heavy JavaScript libraries required.</p>
+    <div class="geek">
+      <span class="tag">Live demo — you're in it</span>
+      This deck's slide changes use the <code>View Transitions API</code>; the spark on the title used <code>offset-path</code>. Add <code>scroll-state()</code> and <code>sibling-index()</code> for staggered, scroll-aware effects.
+    </div>
+    <div class="speaker"><b>Bramus Van Damme</b>, <b>Eric Meyer</b> &amp; <b>Una Kravets</b></div>
+  </section>
+
+  <!-- 8b — CODE · Transitions & sticky -->
+  <section class="slide slide--code" data-notes="Two examples of behaviour that used to need JavaScript.|View Transitions animate between states — here Bramus opts a piece OUT of the animation for control.|scroll-state lets a sticky header restyle itself the moment it sticks — pure CSS, no scroll listeners.">
+    <div class="code-head">Code · Motion — transitions &amp; sticky state</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Bramus Van Damme</b> · take control of a transition's snapshots</figcaption><pre><code>::view-transition-old(visual) {
+  display: none;
+}
+::view-transition-new(visual) {
+  animation: none;
+}</code></pre></figure>
+      <figure class="cs"><figcaption><b>Una Kravets</b> · restyle a header when it sticks — no JS</figcaption><pre><code>@container scroll-state(stuck: top) {
+  .sticky-header {
+    /* header is stuck, do stuff */
+  }
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 8c — CODE · Paths & tooltips -->
+  <section class="slide slide--code" data-notes="offset-path moves an element along any shape you can describe — a line, a polygon, a custom path.|That's exactly what the little spark on the title slide is doing.|Interest invokers give you hover-and-focus tooltips with zero JavaScript — just two attributes.">
+    <div class="code-head">Code · Motion — paths &amp; tooltips</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Eric Meyer</b> · every valid way to describe a path</figcaption><pre><code>.element {
+  /* all valid offset-path values */
+  offset-path: inset(20px);
+  offset-path: rect(10px 80% 90% 10px);
+  offset-path: xywh(10px 10px 80% 80%);
+  offset-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  offset-path: path('M 0 0 L 100 100');
+  offset-path: shape(from 0% 0%, line to 100% 50%);
+}</code></pre></figure>
+      <figure class="cs"><figcaption><b>Una Kravets</b> · hover-triggered tooltips, no JavaScript</figcaption><pre><code>&lt;button interesttarget="my-tooltip"&gt;Hover me&lt;/button&gt;
+&lt;div id="my-tooltip" popover="hint"&gt;Tooltip content&lt;/div&gt;</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 8d — CODE · Staggering & context -->
+  <section class="slide slide--code" data-notes="sibling-index() gives each element its position number, so a staggered animation is one line — no per-item delays.|Adam's nested-radii trick keeps an inner corner concentric with its outer corner automatically.|Both show the theme: components that are aware of where they sit and who they're with.">
+    <div class="code-head">Code · Motion — staggering &amp; context</div>
+    <div class="cs-stack">
+      <figure class="cs"><figcaption><b>Una Kravets</b> · effortless staggered animation with sibling-index()</figcaption><pre><code>.item {
+  animation-delay: calc(sibling-index() * 100ms);
+}</code></pre></figure>
+      <figure class="cs"><figcaption><b>Adam Argyle</b> · a component that knows its context — nested radii</figcaption><pre><code>.outer {
+  --radius: 16px;
+  --padding: 8px;
+  border-radius: var(--radius);
+}
+
+.inner {
+  border-radius: max(0px, var(--radius) - var(--padding));
+}</code></pre></figure>
+    </div>
+  </section>
+
+  <!-- 9 — WOW -->
+  <section class="slide" data-notes="The fun one — this always gets the biggest reaction. People built genuinely absurd things purely to show what's possible.|Lyra Rebane built a working x86 CPU in CSS, running at about 5Hz. Niels Leenheer built a playable version of DOOM in pure HTML and CSS.|Non-technical framing: nobody needs a CSS CPU — but if the language is powerful enough to build one, imagine how easily it handles your website.">
+    <div class="eyebrow">Highlight · CSS gone wild</div>
+    <h2>Then they got silly.</h2>
+    <div class="wow-grid">
+      <div class="wow-card">
+        <div class="big"><span>A CPU</span>, in CSS</div>
+        <p>Lyra Rebane built a working x86 processor using only CSS — running at ~5Hz. “Closer to losing my mind than CSS ever has.”</p>
+      </div>
+      <div class="wow-card">
+        <div class="big"><span>DOOM</span>, in CSS</div>
+        <p>Niels Leenheer built a playable DOOM with no game engine — just divs, transforms and CSS trigonometry doing the 3D.</p>
+      </div>
+    </div>
+    <div class="speaker"><b>Lyra Rebane</b> &amp; <b>Niels Leenheer</b> — because they could</div>
+  </section>
+
+  <!-- 10 — HEALTHIER WEB -->
+  <section class="slide" data-notes="Jelle Raaijmakers on Ladybird — a brand-new browser built from scratch, not based on Google's Chromium.|Non-technical takeaway: most browsers today share one engine (Google's). That's a monopoly risk. More independent browsers = a healthier, more competitive web that isn't controlled by one company.|Impressive detail: this scrappy project is already ahead of Safari on ~30,000 standards tests.">
+    <div class="eyebrow">Highlight · The web itself</div>
+    <h2>A healthier web.</h2>
+    <p class="lead">Most browsers today run on one company's engine. A new independent browser, Ladybird, is a bet on keeping the web diverse.</p>
+    <div class="geek">
+      <span class="tag">Why it matters to everyone</span>
+      Built from scratch in C++ and Rust — not Chromium. Already ~30,000 standards tests ahead of Safari. More engines means no single company decides what the web can do.
+    </div>
+    <div class="speaker"><b>Jelle Raaijmakers</b> — the Ladybird browser</div>
+  </section>
+
+  <!-- 11 — TAKEAWAYS -->
+  <section class="slide" data-notes="Bring it home. What does all this mean for us specifically?|1) Sites can look better and richer. 2) Accessibility is becoming the default, not extra work. 3) We can build faster with less code and less JavaScript.|The bottom line: CSS just gave designers and developers a lot more leverage — better results, less effort. And the human doing the orchestrating still matters most.">
+    <div class="eyebrow">So what?</div>
+    <h2>What this means for us.</h2>
+    <ul class="points">
+      <li>Better-looking, richer sites <small>wide-gamut colour, custom shapes, native motion</small></li>
+      <li>Accessible by default <small>dark mode, text scaling &amp; contrast come almost for free</small></li>
+      <li>Faster to build <small>more done in CSS = less JavaScript, less code, quicker pages</small></li>
+      <li>More leverage per person <small>the craft is human; the tools just got sharper</small></li>
+    </ul>
+    <div class="speaker">The takeaway loop</div>
+  </section>
+
+  <!-- 12 — CLOSING -->
+  <section class="slide" data-notes="Thank you. Recap the one-liner: CSS grew up, the web got healthier, and people are still the ones making it good.|Point them to the original io digital article for the full technical detail.|Offer to demo any of the live features again, and open the floor for questions.">
+    <div class="eyebrow">Fin</div>
+    <h1 class="title"><span class="spectrum-text">Thank you.</span></h1>
+    <p class="lead">CSS grew up. The web got a little healthier. And good design still comes from people.</p>
+    <div class="geek">
+      <span class="tag">Read the full recap</span>
+      techhub.iodigital.com — “This was CSS Day 2026: a dive in CSS geekism”. Every slide here was built with the features it describes.
+    </div>
+    <div class="speaker">Questions? Press <b>?</b> for controls · <b>S</b> for my notes</div>
+  </section>
+
+</main>
+
+<!-- chrome -->
+<div class="progress" aria-hidden="true"><div class="progress__bar" id="bar"></div></div>
+
+<div class="hud">
+  <span class="count"><b id="cur">1</b>&thinsp;/&thinsp;<span id="total">26</span></span>
+  <button id="notesBtn" type="button" title="Speaker notes (S)">Notes</button>
+  <button id="fsBtn" type="button" title="Fullscreen (F)">⤢</button>
+</div>
+
+<button class="zone zone--prev" id="zonePrev" type="button" aria-label="Previous slide" tabindex="-1"></button>
+<button class="zone zone--next" id="zoneNext" type="button" aria-label="Next slide" tabindex="-1"></button>
+
+<aside class="notes" id="notes" aria-live="polite">
+  <h3>Speaker notes</h3>
+  <ul id="notesList"></ul>
+</aside>
+
+<div class="help" id="help" role="dialog" aria-modal="true" aria-label="Keyboard controls">
+  <div class="help__card">
+    <h3>Controls</h3>
+    <dl>
+      <dt><kbd>→</kbd> <kbd>Space</kbd></dt><dd>Next slide</dd>
+      <dt><kbd>←</kbd></dt><dd>Previous slide</dd>
+      <dt><kbd>S</kbd> / <kbd>N</kbd></dt><dd>Toggle speaker notes</dd>
+      <dt><kbd>F</kbd></dt><dd>Fullscreen</dd>
+      <dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>First / last slide</dd>
+      <dt><kbd>?</kbd></dt><dd>Show / hide this help</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="help__hint">Press <strong>?</strong> for controls</div>
+
+<script>
+(() => {
+  "use strict";
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const total = slides.length;
+  const bar = document.getElementById("bar");
+  const curEl = document.getElementById("cur");
+  const totalEl = document.getElementById("total");
+  const notes = document.getElementById("notes");
+  const notesList = document.getElementById("notesList");
+  const help = document.getElementById("help");
+  const deck = document.getElementById("deck");
+  totalEl.textContent = total;
+
+  // Tiny, safe syntax highlighter. Comments & strings are pulled out first
+  // (behind ~N~ sentinels) so nothing nests wrongly and no code digit collides.
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function highlight(raw) {
+    const store = [];
+    const keep = (cls, txt) => "~" + (store.push('<span class="' + cls + '">' + esc(txt) + "</span>") - 1) + "~";
+    const s = raw
+      .replace(/\/\*[\s\S]*?\*\//g, (m) => keep("cm", m))
+      .replace(/<!--[\s\S]*?-->/g, (m) => keep("cm", m))
+      .replace(/(['"])(?:\\.|(?!\1).)*?\1/g, (m) => keep("str", m))
+      .replace(/@[\w-]+/g, (m) => keep("fn", m))
+      .replace(/\b[a-zA-Z_][\w-]*(?=\()/g, (m) => keep("fn", m));
+    return esc(s).replace(/~(\d+)~/g, (_, i) => store[i]);
+  }
+  // Highlight every code slide once, up front.
+  document.querySelectorAll(".slide--code pre code").forEach((c) => { c.innerHTML = highlight(c.textContent); });
+
+  const supportsVT = typeof document.startViewTransition === "function";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let index = clamp(parseInt(location.hash.replace("#slide-", ""), 10) - 1 || 0);
+
+  function clamp(n) { return Math.max(0, Math.min(total - 1, isNaN(n) ? 0 : n)); }
+
+  function renderNotes() {
+    const raw = slides[index].dataset.notes || "";
+    notesList.innerHTML = "";
+    raw.split("|").filter(Boolean).forEach(t => {
+      const li = document.createElement("li");
+      li.textContent = t.trim();
+      notesList.appendChild(li);
+    });
+  }
+
+  function apply() {
+    slides.forEach((s, i) => {
+      if (i === index) s.setAttribute("data-active", "");
+      else s.removeAttribute("data-active");
+    });
+    curEl.textContent = index + 1;
+    bar.style.setProperty("--p", ((index) / (total - 1)) * 100 + "%");
+    history.replaceState(null, "", "#slide-" + (index + 1));
+    renderNotes();
+  }
+
+  function go(n) {
+    const next = clamp(n);
+    if (next === index) return;
+    index = next;
+    if (supportsVT && !reduce) document.startViewTransition(apply);
+    else apply();
+  }
+
+  const next = () => go(index + 1);
+  const prev = () => go(index - 1);
+
+  // Keyboard
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key) {
+      case "ArrowRight": case " ": case "PageDown": e.preventDefault(); next(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prev(); break;
+      case "Home": e.preventDefault(); go(0); break;
+      case "End": e.preventDefault(); go(total - 1); break;
+      case "s": case "S": case "n": case "N": toggleNotes(); break;
+      case "f": case "F": toggleFs(); break;
+      case "?": toggleHelp(); break;
+      case "Escape":
+        help.removeAttribute("data-open");
+        notes.removeAttribute("data-open");
+        break;
+    }
+  });
+
+  // Click zones + HUD
+  document.getElementById("zoneNext").addEventListener("click", next);
+  document.getElementById("zonePrev").addEventListener("click", prev);
+  document.getElementById("notesBtn").addEventListener("click", toggleNotes);
+  document.getElementById("fsBtn").addEventListener("click", toggleFs);
+
+  function toggleNotes() { notes.toggleAttribute("data-open"); }
+  function toggleHelp() { help.toggleAttribute("data-open"); }
+  function toggleFs() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  // Touch / swipe
+  let x0 = null;
+  deck.addEventListener("touchstart", (e) => { x0 = e.changedTouches[0].clientX; }, { passive: true });
+  deck.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 45) (dx < 0 ? next : prev)();
+    x0 = null;
+  }, { passive: true });
+
+  // Live demo: per-slide light/dark toggle (Sara Joy)
+  const lightToggle = document.getElementById("lightToggle");
+  lightToggle?.addEventListener("click", () => {
+    const slide = document.getElementById("darkslide");
+    const on = slide.classList.toggle("is-light");
+    lightToggle.setAttribute("aria-pressed", String(on));
+    lightToggle.textContent = on ? "◑ Back to dark (live demo)" : "◐ Flip this slide's theme (live demo)";
+  });
+
+  window.addEventListener("hashchange", () => {
+    const n = parseInt(location.hash.replace("#slide-", ""), 10) - 1;
+    if (!isNaN(n)) go(n);
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
